@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TruthWatch</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+/* TRUTHWATCH TEAM DOSSIER STYLING */
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.member-card {
+    background: #111;
+    border: 1px solid #222;
+    padding: 20px;
+    text-align: center;
+    transition: 0.4s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.member-card:hover {
+    border-color: #b22222;
+    box-shadow: 0 0 20px rgba(178, 34, 34, 0.2);
+    transform: translateY(-5px);
+}
+
+.member-photo {
+    width: 180px;
+    height: 180px;
+    margin: 0 auto 20px;
+    position: relative;
+    border: 2px solid #333;
+    filter: grayscale(1) contrast(1.2);
+    transition: 0.4s ease;
+    background: #000;
+}
+
+/* Anonymous Silhouette Style */
+.member-photo.anon {
+    background: linear-gradient(45deg, #0a0a0a, #1a1a1a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.member-photo.anon::before {
+    content: '\f007'; /* FontAwesome User Icon */
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    font-size: 80px;
+    color: #222;
+}
+
+.member-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.member-card:hover .member-photo {
+    filter: grayscale(0) contrast(1);
+    border-color: #b22222;
+}
+
+.scanline {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: rgba(178, 34, 34, 0.5);
+    box-shadow: 0 0 10px #b22222;
+    animation: scan 3s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes scan {
+    0% { top: 0%; }
+    100% { top: 100%; }
+}
+
+.member-info .member-role {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #b22222;
+    font-family: 'Courier New', Courier, monospace;
+    margin-bottom: 5px;
+}
+
+.member-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    text-transform: uppercase;
+}
+
+/* FOOTER REFERENCE STYLING */
+.ref-link {
+    font-size: 12px;
+    color: #666;
+    text-decoration: none;
+    display: block;
+    padding: 5px 0;
+    transition: 0.3s ease;
+    border-left: 2px solid transparent;
+    padding-left: 10px;
+    font-family: 'Courier New', Courier, monospace; 
+}
+
+.ref-link:hover {
+    color: #b22222;
+    border-left: 2px solid #b22222;
+    background: rgba(178, 34, 34, 0.05);
+    padding-left: 15px;
+}
+@media(max-width: 768px) {
+    .ref-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* RESET & BASE */
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:#0b0b0b;color:#fff;overflow-x:hidden;transition:background 0.5s,color 0.5s;}
+html{scroll-behavior:smooth;}
+
+/* VIDEO BACKGROUND */
+#home .video-bg{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:brightness(0.6);}
+#home .overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:-1;}
+
+/* NAVBAR */
+nav{position:fixed;top:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:20px 60px;background:rgba(15,15,15,0.7);backdrop-filter:blur(10px);z-index:10;transition:0.3s;}
+nav h1{color:#b22222;font-size:28px;letter-spacing:2px;}
+nav ul{list-style:none;display:flex;gap:30px;}
+nav a{text-decoration:none;color:#fff;font-weight:600;position:relative;transition:0.3s;}
+nav a::after{content:"";position:absolute;left:0;bottom:-5px;width:0;height:2px;background:#b22222;transition:0.3s;}
+nav a:hover::after{width:100%;}
+nav a:hover{color:#b22222;}
+nav a.active-link{color:#b22222;}
+nav a.active-link::after{width:100%;}
+
+.menu-toggle{display:none;font-size:28px;color:#b22222;cursor:pointer;}
+
+section {
+    padding: 90px 10%;
+    width: 100%;
+    display: none; /* Hide by default */
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    min-height: 80vh;
+}
+
+section.active {
+    display: block; /* Show active section in the normal flow */
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* SEARCH BAR STYLING */
+.search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    color: #b22222;
+    font-size: 14px;
+    pointer-events: none;
+}
+
+#globalSearch {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid #333;
+    color: #fff;
+    padding: 8px 15px 8px 35px;
+    border-radius: 20px;
+    outline: none;
+    width: 180px;
+    font-size: 13px;
+    transition: 0.3s ease;
+}
+
+#globalSearch:focus {
+    width: 250px;
+    border-color: #b22222;
+    background: rgba(178, 34, 34, 0.05);
+    box-shadow: 0 0 10px rgba(178, 34, 34, 0.2);
+}
+
+/* HERO */
+.hero{min-height:120vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;} 
+.hero h2{font-size:50px;color:#b22222;margin-bottom:20px;}
+.hero p{max-width:700px;line-height:1.6;font-size:18px;color:#ddd;transition:opacity 1s ease;}
+
+/* HERO BUTTONS */
+.hero-buttons{display:flex;gap:20px;margin-top:30px;}
+.get-started{
+  padding:14px 32px;
+  font-size:18px;
+  color:#fff;
+  background:#b22222;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  transition:0.3s;
+} 
+.get-started:hover{
+  background:#c33c3c;
+  transform:scale(1.08);
+}
+
+/* LEARN MORE BUTTON */
+.learn-more{
+  padding: 14px 32px;
+  font-size: 18px;
+  color: #b22222;
+  background: transparent;
+  border: 2px solid #b22222;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.learn-more:hover{
+  background: rgba(178,34,34,0.1);
+  transform: scale(1.05);
+}
+
+/* PERCENT */
+.percent-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:30px;margin-top:40px;}
+.percent-wrapper{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:120px;opacity:0;transform:translateY(20px);transition:opacity 0.8s ease, transform 0.8s ease;}
+.percent-wrapper.show{opacity:1;transform:translateY(0);}
+.percent-circle{width:120px;height:120px;position:relative;display:flex;align-items:center;justify-content:center;}
+.percent-circle svg{
+  overflow: visible; 
+}
+.progress{
+  stroke:red;
+  stroke-dasharray:440;
+  stroke-dashoffset:440;
+  filter: drop-shadow(0 0 2px red)
+          drop-shadow(0 0 4px red)
+          drop-shadow(0 0 6px red);
+  transition: filter 0.3s ease;
+}
+.percent-circle circle{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke 0.5s;}
+.bg{stroke:#222;}
+.progress{stroke:#b22222;stroke-dasharray:440;stroke-dashoffset:440;}
+.percent-circle h3{
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%); 
+  color: red; 
+  font-weight:700;
+  font-size:22px;
+  pointer-events:none;
+  text-shadow:none
+}
+.percent-desc{font-size:14px;margin-top:10px;color:#ccc;}
+
+/* INFO BOXES BELOW HERO */
+.info-section{max-width:800px;margin:50px auto 0 auto;padding:20px;border-left:4px solid #b22222;background:#111;border-radius:10px;opacity:0;transform:translateY(20px);transition:0.5s;}
+.info-section.show{opacity:1;transform:translateY(0);}
+.info-section h4{color:#b22222;font-size:20px;margin-bottom:10px;}
+.info-section p{color:#ccc;font-size:15px;line-height:1.6;}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:25px;}
+.card{background:#111;padding:25px;border-left:4px solid #b22222;border-radius:10px;cursor:pointer;transition:0.5s;opacity:0;transform:translateY(20px);}
+.card.visible{opacity:1;transform:translateY(0);}
+.card:hover{transform:translateY(-5px) scale(1.03);}
+.card h3{color:#b22222;margin-bottom:8px;}
+
+/* TEXT & BUTTONS */
+.section-title{text-align:center;font-size:38px;color:#b22222;margin-bottom:30px;}
+.content-text{max-width:800px;margin:auto;text-align:justify;line-height:1.7;color:#ddd;transition:opacity 1s ease;}
+.back{display:block;margin:40px auto;padding:12px 28px;background:#b22222;border:none;color:white;border-radius:8px;cursor:pointer;transition:0.3s;}
+.back:hover{background:#c33c3c;transform:scale(1.05);}
+
+/* BACK TO TOP */
+#backTop{position:fixed;bottom:30px;right:30px;background:#b22222;color:white;border:none;padding:12px 18px;border-radius:5px;cursor:pointer;display:none;transition:0.3s;}
+#backTop:hover{background:#c33c3c;transform:scale(1.1);}
+
+/* SOLUTION & ISSUE DETAILS FADE-IN */
+.solution-detail, #bribery, #funds, #transparency, #dynasty, #vote, #fraud {
+    padding: 90px 10%;
+    position: relative; /* Changing this from 'absolute' fixes the footer */
+    width: 100%;
+    display: none;      /* Hide by default so they don't stack */
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    background: #0b0b0b;
+}
+
+.solution-detail.active, #bribery.active, #funds.active, 
+#transparency.active, #dynasty.active, #vote.active, #fraud.active {
+    display: block; 
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+/* MOBILE */
+@media(max-width:768px){
+nav ul{flex-direction:column;position:fixed;top:70px;right:-220px;background:#0b0b0b;width:220px;height:100%;padding-top:25px;transition:0.3s;gap:20px;}
+nav ul.open{right:0;}
+.menu-toggle{display:block;}
+.hero{min-height:150vh;} 
+.hero-buttons{flex-direction:column;gap:15px;}
+nav ul li a{
+    font-size:16px;
+    padding:12px 15px;}
+    section{
+    padding:90px 10px; 
+    overflow:auto;}
+}
+/* --- GLOW EFFECT --- */
+nav h1 {
+    text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+    animation: pulse 2s infinite alternate;
+}
+@keyframes pulse {
+    from { text-shadow: 0 0 10px rgba(255, 0, 0, 0.5); }
+    to { text-shadow: 0 0 20px rgba(255, 0, 0, 0.8), 0 0 30px rgba(255, 0, 0, 0.4); }
+}
+.card:hover {
+    box-shadow: 0 0 15px rgba(241, 4, 4, 0.4);
+    border-color: #db0303 !important;
+}
+
+/* --- CUSTOM CURSOR --- */
+*, *::before, *::after {
+    cursor: crosshair !important;
+}
+
+/* Sniper Scope Visual */
+.sniper-scope {
+    width: 30px;
+    height: 30px;
+    border: 2px solid #b22222;
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none; /* Important: clicks go 'through' it */
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.sniper-scope::after {
+    content: '';
+    width: 4px;
+    height: 4px;
+    background: #b22222;
+    border-radius: 50%;
+}
+
+/* Zoom-In */
+.sniper-zoom{
+    width: 80px;
+    height: 80px;
+    background: rgba(255, 0, 0, 0.2);
+    border-width: 3px;
+}
+.card {
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    transform-origin: center left right;
+} 
+.card.zoomed {
+    transform: scale(1.2); 
+    box-shadow: 0 0 30px rgba(178,34,34,0.5);
+}
+.card.zoom-click {
+    position: relative;
+    z-index: 999;
+    transition: transform 0.5s ease, box-shadow 0.5s ease;
+    transform-origin: center center;
+    pointer-events: none; 
+    box-shadow: 0 0 50px rgba(178,34,34,0.6);
+}
+.fade-out {
+  animation: fadeOut 1s forwards;
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div style="display: flex; align-items: center; gap: 20px;">
+    <h1>TruthWatch</h1>
+    <div class="search-container">
+      <i class="fas fa-search search-icon"></i>
+      <input type="text" id="globalSearch" placeholder="Search issues or solutions..." onkeyup="executeSearch()">
+    </div>
+  </div>
+  
+  <span class="menu-toggle" onclick="toggleMenu()">☰</span>
+  <ul>
+    <li><a onclick="showPage('home')" class="active-link">Home</a></li>
+    <li><a onclick="showPage('about')">About</a></li>
+    <li><a onclick="showPage('issues')">Issues</a></li>
+    <li><a onclick="showPage('solutions')">Solutions</a></li>
+    <li><a onclick="showPage('contact')">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HOME -->
+<section id="home" class="active">
+<video autoplay muted loop class="video-bg">
+<source src="https://www.w3schools.com/howto/rain.mp4" type="video/mp4">
+</video>
+<div class="overlay"></div>
+<div class="hero">
+<h2>Expose Political Corruption</h2>
+<p>This website spreads awareness about corruption in politics and encourages transparency and accountability in governance.</p>
+
+<!-- HERO BUTTONS -->
+<div class="hero-buttons">
+  <button class="learn-more" onclick="showPage('about')">Learn More</button>
+  <button class="get-started" onclick="showPage('issues')">Get Started</button>
+</div>
+
+<!-- PERCENT STATS -->
+<div class="percent-stats">
+<div class="percent-wrapper" data-percent="20"><div class="percent-circle"><svg width="120" height="120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="progress" cx="60" cy="60" r="50"/></svg><h3>0%</h3></div><div class="percent-desc">Budget Loss</div></div>
+<div class="percent-wrapper" data-percent="45"><div class="percent-circle"><svg width="120" height="120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="progress" cx="60" cy="60" r="50"/></svg><h3>0%</h3></div><div class="percent-desc">Infrastructure Delay</div></div>
+<div class="percent-wrapper" data-percent="10"><div class="percent-circle"><svg width="120" height="120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="progress" cx="60" cy="60" r="50"/></svg><h3>0%</h3></div><div class="percent-desc">Education Impact</div></div>
+<div class="percent-wrapper" data-percent="7"><div class="percent-circle"><svg width="120" height="120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="progress" cx="60" cy="60" r="50"/></svg><h3>0%</h3></div><div class="percent-desc">Healthcare Impact</div></div>
+<div class="percent-wrapper" data-percent="9"><div class="percent-circle"><svg width="120" height="120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="progress" cx="60" cy="60" r="50"/></svg><h3>0%</h3></div><div class="percent-desc">Tax Mismanagement</div></div>
+<div class="percent-wrapper" data-percent="94"><div class="percent-circle"><svg width="120" height="120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="progress" cx="60" cy="60" r="50"/></svg><h3>0%</h3></div><div class="percent-desc">Citizens aware of corruption</div></div>
+</div>
+
+<!-- INFO TEXT BELOW HERO -->
+<div class="info-section"><h4>What is Political Corruption?</h4><p>Political corruption occurs when public officials abuse their power for personal gain, often at the expense of citizens and societal development.</p></div>
+<div class="info-section"><h4>Examples</h4><p>Bribery, vote buying, nepotism, misuse of public funds, and election fraud are common forms of political corruption.</p></div>
+<div class="info-section"><h4>Impact</h4><p>Corruption undermines trust in government, weakens democratic institutions, slows development, and increases inequality.</p></div>
+<div class="info-section"><h4>Prevention</h4><p>Transparency, accountability, citizen awareness, anti-corruption laws, and independent oversight are key to reducing corruption.</p></div>
+</section>
+<!-- ABOUT -->
+<section id="about">
+<h2 class="section-title">About</h2>
+<p class="content-text">Political corruption remains a significant issue in the Philippines, affecting many aspects of society and the daily lives of its citizens. Despite its widespread impact, a large number of people are still not fully aware of how corruption operates or how it influences governance, public services, and national development. Because of this, we created this website to serve as an informative platform that raises awareness about political corruption. Our goal is to provide accessible and reliable information that helps people understand the issue more clearly, encourages transparency, and promotes active citizen participation in addressing corruption. Through this platform, we hope to empower individuals with knowledge so they can become more aware, responsible, and engaged members of society.</p>
+<div style="max-width:600px; margin: 30px auto;">
+    <canvas id="corruptionChart"></canvas>
+</div>
+</section>
+
+<!-- ISSUES -->
+<section id="issues">
+<h2 class="section-title">Major Corruption Issues</h2>
+<div class="cards">
+<div class="card" onclick="showPage('bribery')"><h3>Bribery</h3><p>Illegal payments to influence decisions.</p></div>
+<div class="card" onclick="showPage('funds')"><h3>Misuse of Public Funds</h3><p>Government money used for personal gain.</p></div>
+<div class="card" onclick="showPage('transparency')"><h3>Lack of Transparency</h3><p>Hidden transactions blocking accountability.</p></div>
+<div class="card" onclick="showPage('dynasty')"><h3>Political Dynasties</h3><p>Families dominating political power.</p></div>
+<div class="card" onclick="showPage('vote')"><h3>Vote Buying</h3><p>Money given to voters during elections.</p></div>
+<div class="card" onclick="showPage('fraud')"><h3>Election Fraud</h3><p>Manipulating votes or results.</p></div>
+</div>
+</section>
+
+<!-- SOLUTIONS -->
+<section id="solutions">
+<h2 class="section-title">Solutions to Corruption</h2>
+<div class="cards">
+  <div class="card" onclick="showPage('strengthen-laws')"><h3>Strengthen Laws</h3><p>Implement stricter anti-corruption laws and ensure proper enforcement.</p></div>
+  <div class="card" onclick="showPage('increase-transparency')"><h3>Increase Transparency</h3><p>Require public disclosure of budgets, decisions, and procurement processes.</p></div>
+  <div class="card" onclick="showPage('citizen-participation')"><h3>Citizen Participation</h3><p>Encourage citizens to report corruption and actively monitor government projects.</p></div>
+</div>
+</section>
+
+<!-- SOLUTION DETAILS -->
+<section id="strengthen-laws" class="solution-detail">
+  <h2 class="section-title">Strengthen Laws</h2>
+  <p class="content-text">
+   Strengthening anti-corruption laws is an important step in reducing political corruption. Governments must create clear and strict laws that punish officials who abuse their power for personal gain, such as through bribery, misuse of public funds, or election fraud. Stronger penalties, including fines, imprisonment, and disqualification from holding public office, can discourage corrupt behavior. It is also important that anti-corruption institutions remain independent so they can investigate cases fairly and without political pressure. By enforcing stricter laws and ensuring accountability, governments can help build trust with citizens and create a system where public officials are held responsible for their actions.
+  </p>
+  <button class="back" onclick="showPage('solutions')">Back</button>
+</section>
+
+<section id="increase-transparency" class="solution-detail">
+  <h2 class="section-title">Increase Transparency</h2>
+  <p class="content-text">
+   Increasing transparency in government is essential to prevent corruption and build public trust. Transparency means that government actions, decisions, and financial transactions are open and accessible to the public. When citizens can see how public funds are used and how policies are made, it becomes harder for officials to hide corrupt activities. Governments can promote transparency by publishing budgets, government projects, and procurement processes online, as well as allowing independent audits and public access to information. By making government operations more open and visible, transparency helps ensure accountability and allows citizens to monitor whether leaders are truly serving the public interest.
+  </p>
+  <button class="back" onclick="showPage('solutions')">Back</button>
+</section>
+
+<section id="citizen-participation" class="solution-detail">
+  <h2 class="section-title">Citizen Participation</h2>
+  <p class="content-text">
+   Citizen participation plays an important role in preventing and reducing political corruption. When citizens actively participate in government processes, they can help monitor public officials and ensure that leaders act responsibly. This can include voting responsibly, reporting corrupt activities, joining community discussions, and supporting organizations that promote transparency and accountability. When people are informed and involved, it becomes harder for corrupt practices to go unnoticed. Encouraging citizens to participate in governance strengthens democracy and helps create a government that truly serves the needs and interests of the public.
+  </p>
+  <button class="back" onclick="showPage('solutions')">Back</button>
+</section>
+
+<!-- ISSUE DETAILS -->
+<section id="bribery"><h2 class="section-title">Bribery</h2><p class="content-text">Bribery in the Philippines refers to the act of offering, giving, or receiving money, gifts, or favors to influence the actions of a public official or employee. It is considered a form of corruption because it allows individuals to gain unfair advantages, such as avoiding penalties or obtaining government services illegally. In the Philippines, bribery is punishable under the Revised Penal Code of the Philippines, which defines offenses such as direct and indirect bribery committed by public officials. Efforts to prevent corruption are also supported by the Republic Act No. 3019, also known as the Anti-Graft and Corrupt Practices Act, which penalizes corrupt practices in government.</p><button class="back" onclick="showPage('issues')">Back</button></section>
+<section id="funds"><h2 class="section-title">Misuse of Public Funds</h2><p class="content-text">The misuse of public funds occurs when taxpayer money is taken from the government budget and used for personal gain or fake projects. This often involves ghost projects, which are construction jobs or programs that exist only on paper so that corrupt officials can pocket the money meant for materials and labor. Recently, there have been major concerns over billions of pesos intended for flood control and health insurance being moved to the wrong accounts or used without proper permission. While groups like the Commission on Audit (COA) work hard to track this missing money, it remains difficult to get the funds back or punish those involved because the legal process in the courts can take many years to finish.</p><button class="back" onclick="showPage('issues')">Back</button></section>
+<section id="transparency"><h2 class="section-title">Lack of Transparency</h2><p class="content-text">Lack of transparency allows Political Corruption to occur because government actions and spending are hidden from the public. When officials do not share clear information about budgets, projects, or decisions, it becomes easier for them to misuse public funds or engage in bribery.
+Without transparency, citizens and watchdog groups cannot properly monitor government activities. This secrecy weakens accountability, reduces public trust, and allows corrupt practices to continue. Improving transparency helps people see how the government works and hold leaders responsible.
+</p><button class="back" onclick="showPage('issues')">Back</button></section>
+<section id="dynasty"><h2 class="section-title">Political Dynasties</h2><p class="content-text">Political dynasties happen when members of the same family hold government positions for many years or across different generations. In the Philippines, this is very common, for example, in 2026, reports showed that about half of the special representatives in Congress come from powerful political families. This can be a problem because it prevents new leaders from having a fair chance to serve, and it often keeps power and money within just a few families rather than spreading it out to help the whole community. When one family stays in power for too long, they might feel they are above the law, which can lead to less progress for the people and more chances for corruption to happen. 
+  </p><button class="back" onclick="showPage('issues')">Back</button></section>
+<section id="vote"><h2 class="section-title">Vote Buying</h2><p class="content-text">Vote buying and vote selling are illegal practices during elections where money, gifts, jobs, or anything of value are exchanged to influence a person’s vote. According to the Commission on Elections, vote buying involves giving or promising benefits to persuade voters to support or oppose a candidate, while vote selling is when a voter asks for or accepts these benefits in exchange for their vote. Under the Omnibus Election Code, both acts are considered election offenses punishable by 1 to 6 years of imprisonment, along with possible disqualification from public office or loss of voting rights. These practices remain common during elections despite strict regulations and monitoring efforts.</p><button class="back" onclick="showPage('issues')">Back</button></section>
+<section id="fraud"><h2 class="section-title">Election Fraud</h2><p class="content-text">Election fraud refers to any dishonest or illegal activity that happens during a vote to change the final result. This can include vote-buying, where candidates give money to people to pick them, or ballot-tampering, which means changing or stealing the actual votes. During the 2025 election period, the Commission on Elections (COMELEC) received over 300 complaints related to vote-buying and the abuse of government resources, particularly in regions like Calabarzon and Central Luzon. Another major concern involves bribery in the technology used to count votes. For instance, in late 2025, U.S. federal prosecutors charged a major voting machine company with paying over $1 million in bribes to a former Philippine election official to secure government contracts. Also, the rise of deepfakes and artificial intelligence has created new risks of digital fraud, where fake videos or news are used to trick voters and damage the reputation of candidates.</p><button class="back" onclick="showPage('issues')">Back</button></section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <h2 class="section-title">The People Behind TruthWatch</h2>
+  <p class="content-text" style="text-align: center; margin-bottom: 50px;">
+    Led by a team dedicated to transparency and political accountability.
+  </p>
+
+  <div class="team-grid">
+    <div class="member-card">
+      <div class="member-photo">
+        <img src="images/bacd0225-78b7-4363-9a01-a7f4c6c62c7a.jpg" alt="Jerelle Hernandez">
+        <div class="scanline"></div>
+      </div>
+      <div class="member-info">
+        <span class="member-role">PROJECT LEADER</span>
+        <h3 class="member-name">Jerelle Hernandez</h3>
+      </div>
+    </div>
+
+    <div class="member-card">
+      <div class="member-photo">
+      <img src="images/df8a8244-57ff-45d5-a928-c0fe46e8923a.jpg" alt="Jasiel Rosario">
+    <div class="scanline"></div>
+      </div>
+      <div class="member-info">
+        <span class="member-role">MEMBER</span>
+        <h3 class="member-name">Jasiel Rosario</h3>
+      </div>
+    </div>
+
+
+<div class="member-card">
+      <div class="member-photo">
+        <img src="images/ca221f40-b0f8-49fb-b9b9-3d2713302db6.jpg" alt="Justin Sodsod">
+        <div class="scanline"></div>
+      </div>
+      <div class="member-info">
+        <span class="member-role">MEMBER</span>
+        <h3 class="member-name">Justin Sodsod</h3>
+      </div>
+    </div>
+
+    <div class="member-card">
+      <div class="member-photo">
+	 <img src="images/2964fc2e-37aa-47a0-82e4-4567c62bb593.jpg" alt="Isla Alcachupas">
+	 <div class="scanline"></div>
+      </div>
+      <div class="member-info">
+        <span class="member-role">MEMBER</span>
+        <h3 class="member-name">Isla Alcachupas</h3>
+      </div>
+    </div>
+
+    <div class="member-card">
+      <div class="member-photo">
+        <img src="images/d577807e-2a98-4611-9802-515c2d89e0e6.jpg" alt="Amandine Barrientos">
+        <div class="scanline"></div>
+      </div>
+      <div class="member-info">
+        <span class="member-role">MEMBER</span>
+        <h3 class="member-name">Amandine Barrientos</h3>
+      </div>
+    </div>
+
+
+    <div class="member-card">
+      <div class="member-photo">
+        <img src="images/019a46e7-1f4e-4c6c-9647-b55c1d187374.jpg" alt="Khyrra Caliway">
+        <div class="scanline"></div>
+      </div>
+      <div class="member-info">
+        <span class="member-role">MEMBER</span>
+        <h3 class="member-name">Khyrra Caliway</h3>
+      </div>
+    </div>
+
+
+    <div class="member-card">
+        <div class="member-photo">
+	 <img src="images/650251200_2705577416466864_3206528952294085836_n.jpg" alt="Lyka Lapis">
+	 <div class="scanline"></div>
+      </div>
+      <div class="member-info">
+        <span class="member-role">MEMBER</span>
+        <h3 class="member-name">Lyka Lapis</h3>
+      </div>
+    </div>
+
+    <div class="member-card">
+        <div class="member-photo">
+	 <img src="images/a8bfda07-9b90-4e68-8b43-f3db4512495a.jpg" alt="Mirabell Miranda"> 
+	 <div class="scanline"></div>
+      </div>
+      <div class="member-info">
+        <span class="member-role">MEMBER</span>
+        <h3 class="member-name">Mirabell Miranda</h3>
+      </div>
+    </div>
+
+    <div class="member-card">
+       <div class="member-photo">
+	 <img src="images/c2a152f5-b090-49fc-a162-d93cab144563.jpg" alt="Caizel Tarzona">
+	 <div class="scanline"></div>
+      </div>
+      <div class="member-info">
+        <span class="member-role">MEMBER</span>
+        <h3 class="member-name">Caizel Tarzona</h3>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align: center; margin-top: 60px;">
+    <p class="content-text">Direct Inquiries: <a href="mailto:truthwatch@gmail.com" style="color:#b22222; font-family: 'Courier New';">truthwatch@gmail.com</a></p>
+  </div>
+</section>
+
+<button id="backTop" onclick="scrollToTop()">↑</button>
+
+<script>
+// GLOBAL SEARCH & AUTO-SWITCH
+function executeSearch() {
+    let input = document.getElementById('globalSearch').value.toLowerCase();
+    let issuesCards = document.querySelectorAll('#issues .card');
+    let solutionsCards = document.querySelectorAll('#solutions .card');
+    
+    let issueMatch = false;
+    let solutionMatch = false;
+
+    // Filter Issues
+    issuesCards.forEach(card => {
+        let text = card.innerText.toLowerCase();
+        if (text.includes(input)) {
+            card.style.display = "block";
+            issueMatch = true;
+        } else {
+            card.style.display = "none";
+        }
+    });
+
+    // Filter Solutions
+    solutionsCards.forEach(card => {
+        let text = card.innerText.toLowerCase();
+        if (text.includes(input)) {
+            card.style.display = "block";
+            solutionMatch = true;
+        } else {
+            card.style.display = "none";
+        }
+    });
+
+    // AUTO-SWITCH LOGIC
+    if (input.length > 0) {
+        const currentActive = document.querySelector('section.active').id;
+        
+        // If searching and not on a results page, jump to Issues or Solutions
+        if (issueMatch && currentActive !== 'issues' && !currentActive.includes('solution') && currentActive !== 'bribery' && currentActive !== 'funds' && currentActive !== 'transparency' && currentActive !== 'dynasty' && currentActive !== 'vote' && currentActive !== 'fraud') {
+            showPage('issues');
+        } 
+        else if (solutionMatch && !issueMatch && currentActive !== 'solutions' && !currentActive.includes('strengthen') && !currentActive.includes('increase') && !currentActive.includes('citizen')) {
+            showPage('solutions');
+        }
+    }
+}
+
+// PAGE SWITCHER
+let isSwitching = false;
+function showPage(id) {
+    if (isSwitching) return;
+    isSwitching = true;
+
+    // 1. Find the currently active section (could be a main section or a detail page)
+    const current = document.querySelector("section.active, .solution-detail.active, #bribery.active, #funds.active, #transparency.active, #dynasty.active, #vote.active, #fraud.active");
+    const next = document.getElementById(id);
+    
+    if (current === next) {
+        isSwitching = false;
+        return;
+    }
+
+    // 2. Update Navigation highlights
+    document.querySelectorAll("nav a").forEach(link => link.classList.remove("active-link"));
+    const navLink = document.querySelector(`nav a[onclick*="${id}"]`);
+    if (navLink) navLink.classList.add("active-link");
+
+    // 3. Hide the current page
+    if (current) {
+        current.classList.remove("active");
+        setTimeout(() => { current.style.display = "none"; }, 400); // Wait for fade out
+    }
+
+    // 4. Show the new page
+    if (next) {
+        next.style.display = "block";
+        setTimeout(() => {
+            next.classList.add("active");
+        }, 50);
+    }
+
+    window.scrollTo({top: 0, behavior: 'smooth'});
+
+    setTimeout(() => {
+        isSwitching = false;
+    }, 600);
+}
+
+// PERCENT CIRCLES ANIMATION
+function animateCircles(){
+    let delay = 0;
+    document.querySelectorAll(".percent-wrapper").forEach(wrapper => {
+        if(wrapper.classList.contains("animated")) return;
+        const top = wrapper.getBoundingClientRect().top;
+        if(top < window.innerHeight - 50){
+            wrapper.classList.add("animated");
+            setTimeout(() => {
+                wrapper.classList.add("show");
+                const percent = wrapper.dataset.percent;
+                const circle = wrapper.querySelector(".progress");
+                const number = wrapper.querySelector("h3");
+                const radius = 50;
+                const circumference = 2 * Math.PI * radius;
+                
+                circle.style.strokeDasharray = circumference;
+                circle.style.strokeDashoffset = circumference;
+                
+                let current = 0;
+                const interval = setInterval(() => {
+                    current++;
+                    number.innerText = current + "%";
+                    circle.style.strokeDashoffset = circumference - (current / 100) * circumference;
+                    if(current >= percent) clearInterval(interval);
+                }, 20);
+            }, delay);
+            delay += 200;
+        }
+    });
+}
+
+// REVEAL ON SCROLL
+function revealCards() {
+    const triggerBottom = window.innerHeight / 5 * 4;
+    document.querySelectorAll(".card, .info-section, .content-text").forEach(el => {
+        const boxTop = el.getBoundingClientRect().top;
+        if(boxTop < triggerBottom) {
+            el.style.opacity = "1";
+            el.style.transform = "translateY(0)";
+        }
+    });
+}
+
+// EVENT LISTENERS
+window.addEventListener("scroll", () => {
+    document.getElementById("backTop").style.display = window.scrollY > 300 ? "block" : "none";
+    animateCircles();
+    revealCards();
+});
+
+function scrollToTop() { window.scrollTo({top: 0, behavior: "smooth"}); }
+function toggleMenu() { document.querySelector("nav ul").classList.toggle("open"); }
+
+// INITIALIZE ON LOAD
+window.onload = () => {
+    animateCircles();
+    revealCards();
+
+    const ctx = document.getElementById('corruptionChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Budget Loss', 'Infra Delay', 'Education', 'Healthcare'],
+            datasets: [{
+                label: 'Impact of Corruption (%)',
+                data: [20, 45, 10, 7],
+                backgroundColor: 'rgba(178, 34, 34, 0.6)',
+                borderColor: '#b22222',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true, ticks: { color: '#fff' } },
+                x: { ticks: { color: '#fff' } }
+            },
+            plugins: { legend: { labels: { color: '#fff' } } }
+        }
+    });
+};
+
+// MOUSE MOVE ZOOM EFFECT
+document.addEventListener('mousemove', e => {
+    document.querySelectorAll('.card').forEach(card => {
+        const rect = card.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const distance = Math.hypot(e.clientX - centerX, e.clientY - centerY);
+
+        if(distance < 120){
+            const scale = 1 + (120 - distance)/600;
+            card.style.transform = `scale(${scale})`;
+            card.style.boxShadow = `0 0 ${15 + (120 - distance)/4}px rgba(178,34,34,0.5)`;
+        } else {
+            card.style.transform = 'scale(1)';
+            card.style.boxShadow = 'none';
+        }
+    });
+});
+const el = document.querySelector(".box");
+
+el.style.transition = "opacity 0.5s";
+el.style.opacity = "0";
+
+setTimeout(() => {
+  el.remove();
+}, 500);
+</script>
+<footer style="padding: 60px 10% 30px; background: #050505; border-top: 1px solid #222; position: relative; z-index: 5;">
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; text-align: left; margin-bottom: 40px;">
+    
+    <div>
+      <p style="color: #b22222; font-weight: 700; letter-spacing: 2px; margin-bottom: 15px;">TRUTHWATCH</p>
+      <p style="font-size: 13px; color: #888; line-height: 1.6;">Exposing the mechanics of corruption through data-driven awareness. Built for transparency.</p>
+    </div>
+
+    <div style="grid-column: span 2;">
+      <p style="color: #444; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; border-bottom: 1px solid #222; padding-bottom: 5px;">
+        <i class="fas fa-folder-open" style="margin-right: 8px;"></i> Evidence Vault / Verified Sources
+      </p>
+      <div class="ref-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px;">
+        <a href="https://realityofaid.org/cracks-in-the-wall-how-flood-control-funds-sink-into-corruption-while-filipinos-drown/" target="_blank" class="ref-link">Reality of Aid: Flood Fund Corruption</a>
+        <a href="https://pcij.org/2026/03/12/dynasties-contractors-capture-party-list-seats/" target="_blank" class="ref-link">PCIJ: Dynasty & Contractor Capture</a>
+        <a href="https://www.philstar.com/headlines/2025/11/29/2490731/p279-million-bulacan-flood-control-projects-flagged-ghost-or-relocated-coa" target="_blank" class="ref-link">Philstar: Bulacan Ghost Projects</a>
+        <a href="https://www.pna.gov.ph/articles/1249302" target="_blank" class="ref-link">PNA: Election Offense Reports</a>
+        <a href="https://www.justice.gov/usao-sdfl/pr/voting-machine-company-charged-philippine-bribery-and-money-laundering-scheme" target="_blank" class="ref-link">US DOJ: Voting Machine Bribery Case</a>
+        <a href="https://www.cambridge.org/core/journals/data-and-policy/article/disinformation-by-design" target="_blank" class="ref-link">Cambridge: Disinformation by Design</a>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align: center; border-top: 1px solid #111; pt: 20px;">
+    <p style="font-size: 11px; color: #444;">&copy; 2026 C2RL FREAKS. For Educational Purposes Only. No data was harmed in this investigation.</p>
+  </div>
+</footer>
+</body>
+</html>
